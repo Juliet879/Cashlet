@@ -1,0 +1,60 @@
+import 'package:first_app/data/constants.dart';
+import 'package:first_app/data/notifiers.dart';
+import 'package:first_app/views/pages/home_page.dart';
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../widgets/navbar_widget.dart';
+import 'pages/profile_page.dart';
+import 'pages/settings_page.dart';
+import 'pages/wallet_page.dart';
+
+List<Widget> pages = [HomePage(), WalletPage(), ProfilePage()];
+
+class WidgetTree extends StatelessWidget {
+  const WidgetTree({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('SMAs'),
+        actions: [
+          IconButton(
+            onPressed: () async{
+              isDarkModeNotifier.value = !isDarkModeNotifier.value;
+              final SharedPreferences prefs = await SharedPreferences.getInstance();
+              await prefs.setBool(KConstants.isThemeModeKey, isDarkModeNotifier.value);
+            },
+            icon: ValueListenableBuilder(
+              valueListenable: isDarkModeNotifier,
+              builder: (context, isDarkMode, child) {
+                return isDarkMode
+                    ? Icon(Icons.light_mode)
+                    : Icon(Icons.dark_mode);
+              },
+            ),
+          ),
+          IconButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => SettingsPage()),
+              );
+            },
+            icon: Icon(Icons.settings),
+          ),
+        ],
+        backgroundColor: const Color.fromARGB(142, 128, 101, 133),
+      ),
+
+      bottomNavigationBar: NavbarWidget(),
+      body: ValueListenableBuilder(
+        valueListenable: selectedPageNotifier,
+        builder: (context, selectedPage, child) {
+          return pages.elementAt(selectedPage);
+        },
+      ),
+    );
+  }
+}
